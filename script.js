@@ -1,10 +1,10 @@
+
 'use strict';
 
 /* ============================
    UTILITY FUNCTIONS
    ============================ */
 
-/** Show a toast notification */
 function showToast(msg, duration = 2600) {
   const toast = document.getElementById('toast');
   if (!toast) return;
@@ -14,7 +14,6 @@ function showToast(msg, duration = 2600) {
   toast._timer = setTimeout(() => toast.classList.remove('show'), duration);
 }
 
-/** Format Indian Rupee price */
 function formatPrice(num) {
   return '₹' + Number(num).toLocaleString('en-IN');
 }
@@ -22,9 +21,11 @@ function formatPrice(num) {
 /* ============================
    STICKY NAVBAR
    ============================ */
+
 (function initStickyNav() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;
+
   window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 40);
   }, { passive: true });
@@ -33,78 +34,113 @@ function formatPrice(num) {
 /* ============================
    HERO CAROUSEL
    ============================ */
+
 (function initCarousel() {
-  const track  = document.getElementById('carouselTrack');
-  const prev   = document.getElementById('carouselPrev');
-  const next   = document.getElementById('carouselNext');
+  const track = document.getElementById('carouselTrack');
+  const prev = document.getElementById('carouselPrev');
+  const next = document.getElementById('carouselNext');
   const dotsEl = document.getElementById('carouselDots');
+
   if (!track) return;
 
-  const slides    = Array.from(track.querySelectorAll('.carousel-slide'));
-  const total     = slides.length;
-  let   current   = 0;
-  let   autoTimer = null;
-  let   isAnimating = false;
+  const slides = Array.from(track.querySelectorAll('.carousel-slide'));
+  const total = slides.length;
 
-  /* Build dots */
+  if (total === 0) return;
+
+  let current = 0;
+  let autoTimer = null;
+  let isAnimating = false;
+
   slides.forEach((_, i) => {
     const dot = document.createElement('button');
     dot.className = 'dot' + (i === 0 ? ' active' : '');
     dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
     dot.addEventListener('click', () => goTo(i));
-    dotsEl.appendChild(dot);
+    dotsEl?.appendChild(dot);
   });
 
   function updateDots() {
-    dotsEl.querySelectorAll('.dot').forEach((d, i) =>
-      d.classList.toggle('active', i === current));
+    dotsEl?.querySelectorAll('.dot').forEach((d, i) =>
+      d.classList.toggle('active', i === current)
+    );
   }
 
   function goTo(index) {
     if (isAnimating) return;
+
     isAnimating = true;
     current = (index + total) % total;
+
     track.style.transform = `translateX(-${current * 100}%)`;
     updateDots();
-    // Re-trigger slide animation
-    const activeSlide = slides[current];
-    const content = activeSlide.querySelector('.slide-content');
+
+    const content = slides[current].querySelector('.slide-content');
+
     if (content) {
       content.style.animation = 'none';
-      void content.offsetWidth; // reflow
+      void content.offsetWidth;
       content.style.animation = '';
     }
-    setTimeout(() => { isAnimating = false; }, 650);
+
+    setTimeout(() => {
+      isAnimating = false;
+    }, 650);
   }
 
-  function goNext() { goTo(current + 1); }
-  function goPrev() { goTo(current - 1); }
+  function goNext() {
+    goTo(current + 1);
+  }
+
+  function goPrev() {
+    goTo(current - 1);
+  }
 
   function startAuto() {
     clearInterval(autoTimer);
     autoTimer = setInterval(goNext, 5000);
   }
 
-  prev.addEventListener('click', () => { goPrev(); startAuto(); });
-  next.addEventListener('click', () => { goNext(); startAuto(); });
+  prev?.addEventListener('click', () => {
+    goPrev();
+    startAuto();
+  });
 
-  /* Pause on hover */
+  next?.addEventListener('click', () => {
+    goNext();
+    startAuto();
+  });
+
   const carousel = document.getElementById('carousel');
-  carousel.addEventListener('mouseenter', () => clearInterval(autoTimer));
-  carousel.addEventListener('mouseleave', startAuto);
 
-  /* Touch / swipe support */
+  carousel?.addEventListener('mouseenter', () => clearInterval(autoTimer));
+  carousel?.addEventListener('mouseleave', startAuto);
+
   let touchStartX = 0;
-  carousel.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
-  carousel.addEventListener('touchend', e => {
-    const diff = touchStartX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) { diff > 0 ? goNext() : goPrev(); startAuto(); }
+
+  carousel?.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
   }, { passive: true });
 
-  /* Keyboard */
+  carousel?.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+
+    if (Math.abs(diff) > 50) {
+      diff > 0 ? goNext() : goPrev();
+      startAuto();
+    }
+  }, { passive: true });
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft')  { goPrev(); startAuto(); }
-    if (e.key === 'ArrowRight') { goNext(); startAuto(); }
+    if (e.key === 'ArrowLeft') {
+      goPrev();
+      startAuto();
+    }
+
+    if (e.key === 'ArrowRight') {
+      goNext();
+      startAuto();
+    }
   });
 
   startAuto();
@@ -113,23 +149,38 @@ function formatPrice(num) {
 /* ============================
    PRODUCT ROW SCROLL BUTTONS
    ============================ */
+
 (function initRowScrollers() {
   document.querySelectorAll('.product-row-wrapper').forEach(wrapper => {
-    const row   = wrapper.querySelector('.product-row');
-    const left  = wrapper.querySelector('.row-scroll-btn.left');
+    const row = wrapper.querySelector('.product-row');
+    const left = wrapper.querySelector('.row-scroll-btn.left');
     const right = wrapper.querySelector('.row-scroll-btn.right');
+
     if (!row) return;
 
     const SCROLL_AMT = 620;
 
-    if (left)  left.addEventListener('click',  () => row.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' }));
-    if (right) right.addEventListener('click', () => row.scrollBy({ left:  SCROLL_AMT, behavior: 'smooth' }));
+    left?.addEventListener('click', () => {
+      row.scrollBy({ left: -SCROLL_AMT, behavior: 'smooth' });
+    });
 
-    /* Show/hide buttons based on scroll position */
+    right?.addEventListener('click', () => {
+      row.scrollBy({ left: SCROLL_AMT, behavior: 'smooth' });
+    });
+
     function updateBtns() {
-      if (left)  left.style.opacity  = row.scrollLeft > 10  ? '1' : '0.3';
-      if (right) right.style.opacity = (row.scrollLeft + row.clientWidth < row.scrollWidth - 10) ? '1' : '0.3';
+      if (left) {
+        left.style.opacity = row.scrollLeft > 10 ? '1' : '0.3';
+      }
+
+      if (right) {
+        right.style.opacity =
+          row.scrollLeft + row.clientWidth < row.scrollWidth - 10
+            ? '1'
+            : '0.3';
+      }
     }
+
     row.addEventListener('scroll', updateBtns, { passive: true });
     updateBtns();
   });
@@ -138,6 +189,7 @@ function formatPrice(num) {
 /* ============================
    CART MANAGEMENT
    ============================ */
+
 const Cart = (function () {
   const STORAGE_KEY = 'amazon_clone_cart';
   let items = [];
@@ -146,20 +198,31 @@ const Cart = (function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       items = raw ? JSON.parse(raw) : [];
-    } catch (_) { items = []; }
+    } catch (_) {
+      items = [];
+    }
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (_) {}
   }
 
   function addItem(id, name, price) {
     const existing = items.find(i => i.id === id);
+
     if (existing) {
       existing.qty += 1;
     } else {
-      items.push({ id, name, price: Number(price), qty: 1 });
+      items.push({
+        id,
+        name,
+        price: Number(price),
+        qty: 1
+      });
     }
+
     save();
     render();
     updateCount();
@@ -174,9 +237,16 @@ const Cart = (function () {
 
   function changeQty(id, delta) {
     const item = items.find(i => i.id === id);
+
     if (!item) return;
+
     item.qty += delta;
-    if (item.qty <= 0) { removeItem(id); return; }
+
+    if (item.qty <= 0) {
+      removeItem(id);
+      return;
+    }
+
     save();
     render();
     updateCount();
@@ -192,101 +262,142 @@ const Cart = (function () {
 
   function updateCount() {
     const countEl = document.getElementById('cartCount');
+
     if (!countEl) return;
+
     countEl.textContent = totalCount();
-    // Bump animation
+
     countEl.classList.remove('bump');
     void countEl.offsetWidth;
     countEl.classList.add('bump');
+
     setTimeout(() => countEl.classList.remove('bump'), 350);
   }
 
   function render() {
     const container = document.getElementById('cartItems');
-    const footer    = document.getElementById('cartFooter');
+    const footer = document.getElementById('cartFooter');
     const totalSpan = document.getElementById('cartTotal');
+
     if (!container) return;
 
     if (items.length === 0) {
-      container.innerHTML = '<p class="empty-cart">Your cart is empty.<br/>Add items to get started!</p>';
+      container.innerHTML =
+        '<p class="empty-cart">Your cart is empty.<br/>Add items to get started!</p>';
+
       if (footer) footer.style.display = 'none';
       return;
     }
 
     if (footer) footer.style.display = 'block';
-    if (totalSpan) totalSpan.textContent = formatPrice(total());
+
+    if (totalSpan) {
+      totalSpan.textContent = formatPrice(total());
+    }
 
     container.innerHTML = items.map(item => `
       <div class="cart-item" data-id="${item.id}">
         <div class="cart-item-info" style="width:100%">
           <p class="cart-item-name">${item.name}</p>
-          <p class="cart-item-price">${formatPrice(item.price)} × ${item.qty} = ${formatPrice(item.price * item.qty)}</p>
+          <p class="cart-item-price">
+            ${formatPrice(item.price)} × ${item.qty} =
+            ${formatPrice(item.price * item.qty)}
+          </p>
+
           <div class="cart-item-controls">
-            <button class="qty-btn" data-action="dec" data-id="${item.id}" aria-label="Decrease quantity">−</button>
+            <button class="qty-btn" data-action="dec"
+              data-id="${item.id}"
+              aria-label="Decrease quantity">−</button>
+
             <span class="qty-display">${item.qty}</span>
-            <button class="qty-btn" data-action="inc" data-id="${item.id}" aria-label="Increase quantity">+</button>
-            <button class="remove-item" data-id="${item.id}">Remove</button>
+
+            <button class="qty-btn" data-action="inc"
+              data-id="${item.id}"
+              aria-label="Increase quantity">+</button>
+
+            <button class="remove-item" data-id="${item.id}">
+              Remove
+            </button>
           </div>
         </div>
       </div>
     `).join('');
 
-    /* Bind qty/remove buttons */
     container.querySelectorAll('.qty-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id    = btn.dataset.id;
+        const id = btn.dataset.id;
         const delta = btn.dataset.action === 'inc' ? 1 : -1;
         changeQty(id, delta);
       });
     });
+
     container.querySelectorAll('.remove-item').forEach(btn => {
-      btn.addEventListener('click', () => removeItem(btn.dataset.id));
+      btn.addEventListener('click', () => {
+        removeItem(btn.dataset.id);
+      });
     });
   }
 
   function openSidebar() {
-    document.getElementById('cartSidebar').classList.add('open');
-    document.getElementById('cartOverlay').classList.add('active');
-    document.getElementById('cartSidebar').setAttribute('aria-hidden', 'false');
+    document.getElementById('cartSidebar')?.classList.add('open');
+    document.getElementById('cartOverlay')?.classList.add('active');
+
+    document.getElementById('cartSidebar')
+      ?.setAttribute('aria-hidden', 'false');
   }
 
   function closeSidebar() {
-    document.getElementById('cartSidebar').classList.remove('open');
-    document.getElementById('cartOverlay').classList.remove('active');
-    document.getElementById('cartSidebar').setAttribute('aria-hidden', 'true');
+    document.getElementById('cartSidebar')?.classList.remove('open');
+    document.getElementById('cartOverlay')?.classList.remove('active');
+
+    document.getElementById('cartSidebar')
+      ?.setAttribute('aria-hidden', 'true');
   }
 
   load();
   render();
   updateCount();
 
-  return { addItem, openSidebar, closeSidebar };
+  return {
+    addItem,
+    openSidebar,
+    closeSidebar
+  };
 })();
 
-/* Cart open/close */
+/* ============================
+   CART OPEN/CLOSE
+   ============================ */
+
 (function initCartUI() {
-  const cartBtn     = document.getElementById('cartBtn');
-  const cartClose   = document.getElementById('cartCloseBtn');
+  const cartBtn = document.getElementById('cartBtn');
+  const cartClose = document.getElementById('cartCloseBtn');
   const cartOverlay = document.getElementById('cartOverlay');
 
-  if (cartBtn)     cartBtn.addEventListener('click', Cart.openSidebar);
-  if (cartClose)   cartClose.addEventListener('click', Cart.closeSidebar);
-  if (cartOverlay) cartOverlay.addEventListener('click', Cart.closeSidebar);
+  cartBtn?.addEventListener('click', Cart.openSidebar);
+  cartClose?.addEventListener('click', Cart.closeSidebar);
+  cartOverlay?.addEventListener('click', Cart.closeSidebar);
 })();
 
-/* Add to Cart buttons */
+/* ============================
+   ADD TO CART BUTTONS
+   ============================ */
+
 (function initAddToCart() {
   document.querySelectorAll('.add-cart-btn').forEach(btn => {
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
+
       const { id, name, price } = this.dataset;
+
       Cart.addItem(id, name, price);
 
-      /* Visual feedback */
       const orig = this.textContent;
+
       this.textContent = '✓ Added!';
       this.classList.add('added');
       this.disabled = true;
+
       setTimeout(() => {
         this.textContent = orig;
         this.classList.remove('added');
@@ -301,29 +412,51 @@ const Cart = (function () {
 /* ============================
    SEARCH BAR
    ============================ */
+
 (function initSearch() {
-  const input       = document.getElementById('searchInput');
-  const btn         = document.getElementById('searchBtn');
+  const input = document.getElementById('searchInput');
+  const btn = document.getElementById('searchBtn');
   const suggestions = document.getElementById('searchSuggestions');
-  if (!input) return;
+
+  if (!input || !suggestions) return;
 
   const SUGGESTIONS_DB = [
-    'iPhone 15 Pro Max', 'Samsung Galaxy S24', 'boAt headphones',
-    'Nike shoes for men', 'Women\'s kurta sets', 'Air fryer',
-    'Kindle Paperwhite', 'Laptop under 50000', 'Smart TV 55 inch',
-    'Bluetooth speaker', 'Gaming chair', 'Yoga mat',
-    'Coffee maker', 'Sunglasses men', 'Watch for women',
-    'Baby clothes 0-3 months', 'Dog food', 'Protein powder',
-    'Running shoes women', 'Formal shirts men'
+    'iPhone 15 Pro Max',
+    'Samsung Galaxy S24',
+    'boAt headphones',
+    'Nike shoes for men',
+    "Women's kurta sets",
+    'Air fryer',
+    'Kindle Paperwhite',
+    'Laptop under 50000',
+    'Smart TV 55 inch',
+    'Bluetooth speaker',
+    'Gaming chair',
+    'Yoga mat',
+    'Coffee maker',
+    'Sunglasses men',
+    'Watch for women',
+    'Baby clothes 0-3 months',
+    'Dog food',
+    'Protein powder',
+    'Running shoes women',
+    'Formal shirts men'
   ];
 
   function showSuggestions(query) {
-    if (!query.trim()) { hideSuggestions(); return; }
+    if (!query.trim()) {
+      hideSuggestions();
+      return;
+    }
+
     const filtered = SUGGESTIONS_DB.filter(s =>
       s.toLowerCase().includes(query.toLowerCase())
     ).slice(0, 8);
 
-    if (filtered.length === 0) { hideSuggestions(); return; }
+    if (filtered.length === 0) {
+      hideSuggestions();
+      return;
+    }
 
     suggestions.innerHTML = filtered.map(s =>
       `<div class="suggestion-item">${highlightMatch(s, query)}</div>`
@@ -341,55 +474,76 @@ const Cart = (function () {
   }
 
   function highlightMatch(str, query) {
-    const re = new RegExp(`(${query})`, 'gi');
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(${escaped})`, 'gi');
+
     return str.replace(re, '<strong>$1</strong>');
   }
 
-  function hideSuggestions() { suggestions.classList.remove('active'); }
+  function hideSuggestions() {
+    suggestions.classList.remove('active');
+  }
 
   function performSearch(q) {
     if (!q.trim()) return;
     showToast(`🔍 Searching for "${q}"...`);
   }
 
-  input.addEventListener('input', () => showSuggestions(input.value));
-  input.addEventListener('blur', () => setTimeout(hideSuggestions, 180));
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { hideSuggestions(); performSearch(input.value); }
-    if (e.key === 'Escape') { hideSuggestions(); input.blur(); }
+  input.addEventListener('input', () => {
+    showSuggestions(input.value);
   });
 
-  btn.addEventListener('click', () => performSearch(input.value));
+  input.addEventListener('blur', () => {
+    setTimeout(hideSuggestions, 180);
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      hideSuggestions();
+      performSearch(input.value);
+    }
+
+    if (e.key === 'Escape') {
+      hideSuggestions();
+      input.blur();
+    }
+  });
+
+  btn?.addEventListener('click', () => {
+    performSearch(input.value);
+  });
 })();
 
 /* ============================
    SIDE PANEL (HAMBURGER)
    ============================ */
+
 (function initSidePanel() {
-  const hamburgerBtn  = document.getElementById('hamburgerBtn');
-  const sidePanel     = document.getElementById('sidePanel');
-  const overlay       = document.getElementById('overlay');
-  const closeBtn      = document.getElementById('closeSidePanel');
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const sidePanel = document.getElementById('sidePanel');
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('closeSidePanel');
+
   if (!sidePanel) return;
 
   function open() {
     sidePanel.classList.add('open');
-    overlay.classList.add('active');
+    overlay?.classList.add('active');
     sidePanel.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
+
   function close() {
     sidePanel.classList.remove('open');
-    overlay.classList.remove('active');
+    overlay?.classList.remove('active');
     sidePanel.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 
-  if (hamburgerBtn) hamburgerBtn.addEventListener('click', open);
-  if (closeBtn)     closeBtn.addEventListener('click', close);
-  if (overlay)      overlay.addEventListener('click', close);
+  hamburgerBtn?.addEventListener('click', open);
+  closeBtn?.addEventListener('click', close);
+  overlay?.addEventListener('click', close);
 
-  /* Close on Escape */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') close();
   });
@@ -398,29 +552,40 @@ const Cart = (function () {
 /* ============================
    BACK TO TOP
    ============================ */
+
 (function initBackToTop() {
   const btn = document.getElementById('backToTop');
+
   if (!btn) return;
+
   btn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 })();
 
 /* ============================
-   LAZY-LOAD IMAGES (Intersection Observer)
+   LAZY-LOAD IMAGES
    ============================ */
+
 (function initLazyLoad() {
   if (!('IntersectionObserver' in window)) return;
+
   const imgs = document.querySelectorAll('img[loading="lazy"]');
-  const observer = new IntersectionObserver((entries) => {
+
+  const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const img = entry.target;
-        // Already handled by browser native lazy, just add fade-in
+
         img.style.opacity = '0';
         img.style.transition = 'opacity 0.5s ease';
-        img.addEventListener('load', () => { img.style.opacity = '1'; }, { once: true });
+
+        img.addEventListener('load', () => {
+          img.style.opacity = '1';
+        }, { once: true });
+
         if (img.complete) img.style.opacity = '1';
+
         observer.unobserve(img);
       }
     });
@@ -432,20 +597,28 @@ const Cart = (function () {
 /* ============================
    CARD HOVER TILT EFFECT
    ============================ */
+
 (function initCardTilt() {
   document.querySelectorAll('.product-card').forEach(card => {
     card.addEventListener('mousemove', e => {
       const rect = card.getBoundingClientRect();
+
       const x = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
-      const y = ((e.clientY - rect.top)  / rect.height - 0.5) * -8;
-      card.style.transform = `translateY(-6px) rotateX(${y}deg) rotateY(${x}deg)`;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * -8;
+
+      card.style.transform =
+        `translateY(-6px) rotateX(${y}deg) rotateY(${x}deg)`;
     });
+
     card.addEventListener('mouseleave', () => {
       card.style.transform = '';
-      card.style.transition = 'transform 0.4s ease, box-shadow 0.2s ease';
+      card.style.transition =
+        'transform 0.4s ease, box-shadow 0.2s ease';
     });
+
     card.addEventListener('mouseenter', () => {
-      card.style.transition = 'transform 0.1s ease, box-shadow 0.2s ease';
+      card.style.transition =
+        'transform 0.1s ease, box-shadow 0.2s ease';
     });
   });
 })();
@@ -453,11 +626,15 @@ const Cart = (function () {
 /* ============================
    QUICK-CAT CARD CLICK
    ============================ */
+
 (function initQuickCats() {
   document.querySelectorAll('.quick-cat-card').forEach(card => {
     card.style.cursor = 'pointer';
+
     card.addEventListener('click', () => {
-      const heading = card.querySelector('h3')?.textContent || 'category';
+      const heading =
+        card.querySelector('h3')?.textContent || 'category';
+
       showToast(`Navigating to ${heading}...`);
     });
   });
@@ -466,35 +643,50 @@ const Cart = (function () {
 /* ============================
    PRIME CTA
    ============================ */
+
 (function initPrimeCta() {
   const cta = document.querySelector('.prime-cta');
+
   if (!cta) return;
-  cta.addEventListener('click', () => showToast('🎉 Starting your 30-day free Prime trial!'));
+
+  cta.addEventListener('click', () => {
+    showToast('🎉 Starting your 30-day free Prime trial!');
+  });
 })();
 
 /* ============================
-   FOOTER BACK-TO-TOP (smooth)
+   FOOTER BACK-TO-TOP
    ============================ */
+
 (function initFooterBtn() {
   const btn = document.querySelector('.footer-back-top button');
+
   if (!btn) return;
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 })();
 
 /* ============================
    PAGE LOAD ANIMATION
    ============================ */
+
 (function initLoadAnimation() {
-  const sections = document.querySelectorAll('.product-section, .quick-cat-card, .ad-banner, .prime-banner');
+  const sections = document.querySelectorAll(
+    '.product-section, .quick-cat-card, .ad-banner, .prime-banner'
+  );
+
   if (!('IntersectionObserver' in window)) return;
 
   sections.forEach(el => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(20px)';
-    el.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
+    el.style.transition =
+      'opacity 0.55s ease, transform 0.55s ease';
   });
 
-  const observer = new IntersectionObserver((entries) => {
+  const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.style.opacity = '1';
@@ -507,4 +699,35 @@ const Cart = (function () {
   sections.forEach(el => observer.observe(el));
 })();
 
-console.log('%cAmazon Clone loaded ✓', 'color:#FF9900;font-weight:bold;font-size:14px;');
+/* ============================
+   EVEN NUMBER SUM
+   ============================ */
+
+function calculateEvenSum() {
+  const input = document.getElementById("nInput");
+  const resultDiv = document.getElementById("result");
+
+  if (!input || !resultDiv) return;
+
+  let N = parseInt(input.value, 10);
+
+  if (!Number.isInteger(N) || N <= 0) {
+    resultDiv.textContent = "Please enter a positive integer.";
+    return;
+  }
+
+  let sum = 0;
+
+  // Calculate sum of even numbers from 1 to N
+  for (let i = 1; i <= N; i++) {
+    if (i % 2 === 0) {
+      sum += i;
+    }
+  }
+
+  resultDiv.textContent =
+    `Sum of even numbers from 1 to ${N} = ${sum}`;
+}
+
+console.log('%cAmazon Clone loaded ✓',
+  'color:#FF9900;font-weight:bold;font-size:14px;');
